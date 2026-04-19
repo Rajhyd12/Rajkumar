@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Astrology App Pro</title>
+  <style>
+    body { font-family: Arial; padding:20px; background:#111; color:#fff; }
+    input, select, button { padding:10px; margin:5px; border-radius:6px; }
+    .box { border:1px solid #444; padding:15px; margin-top:15px; border-radius:10px; }
+    h2 { color:#00ffcc; }
+    textarea { width:100%; height:80px; padding:10px; }
+  </style>
+</head>
+
+<body>
+
+<h2>🔮 Astrology App Pro</h2>
+
+<div class="box">
+  <h3>Enter Details</h3>
+  <input type="date" id="dob">
+
+  <select id="lagna">
+    <option>Aries</option>
+    <option>Taurus</option>
+    <option>Gemini</option>
+    <option>Cancer</option>
+    <option>Leo</option>
+    <option>Virgo</option>
+  </select>
+
+  <button onclick="generate()">Generate Report</button>
+</div>
+
+<div class="box">
+  <h3>Result</h3>
+  <div id="result"></div>
+</div>
+
+<div class="box">
+  <h3>🤖 Ask AI</h3>
+  <textarea id="question" placeholder="Apna sawal likho..."></textarea>
+  <button onclick="askAI()">Ask</button>
+  <div id="aiResult"></div>
+</div>
+
+<script>
+
+// Life Path
+function getLifePath(dob){
+  let sum = dob.replaceAll("-", "").split("").reduce((a,b)=>a+parseInt(b),0);
+  while(sum > 9){
+    sum = sum.toString().split("").reduce((a,b)=>a+parseInt(b),0);
+  }
+  return sum;
+}
+
+// Lo Shu
+function loshu(dob){
+  let nums = dob.replaceAll("-", "").split("");
+  let grid = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+  nums.forEach(n => { if(grid[n] !== undefined){ grid[n]++; } });
+  return grid;
+}
+
+// Planet strength
+function planetStrength(life){
+  if(life == 1) return "☀️ Sun strong";
+  if(life == 2) return "🌙 Moon strong";
+  if(life == 3) return "🪐 Jupiter strong";
+  if(life == 4) return "☊ Rahu strong";
+  if(life == 5) return "☿ Mercury strong";
+  if(life == 6) return "♀ Venus strong";
+  if(life == 7) return "☋ Ketu strong";
+  if(life == 8) return "♄ Saturn strong";
+  if(life == 9) return "♂ Mars strong";
+}
+
+// Remedies
+function remedies(missing){
+  if(missing.includes("1")) return "☀️ Surya ko jal do (Sunday)";
+  if(missing.includes("2")) return "🌙 Doodh daan karo";
+  if(missing.includes("3")) return "🪐 Guru ko peela daan";
+  if(missing.includes("8")) return "♄ Shani ko tel daan";
+  return "🧿 Meditation + good karma";
+}
+
+// Generate
+function generate(){
+  let dob = document.getElementById("dob").value;
+  if(!dob){
+    alert("Enter DOB");
+    return;
+  }
+
+  let life = getLifePath(dob);
+  let grid = loshu(dob);
+  let missing = Object.keys(grid).filter(k => grid[k] == 0);
+
+  let planet = planetStrength(life);
+  let upay = remedies(missing);
+
+  document.getElementById("result").innerHTML =
+    "🔢 Life Path: " + life + "<br><br>" +
+    "📉 Missing Numbers: " + missing + "<br><br>" +
+    "🪐 Planet: " + planet + "<br><br>" +
+    "🧿 Remedy: " + upay;
+}
+
+// Fake AI
+function askAI(){
+  let q = document.getElementById("question").value;
+
+  let ans = "👉 Discipline aur patience rakho, sab theek hoga.";
+
+  if(q.toLowerCase().includes("money")){
+    ans = "💰 Paisa aayega par planning zaroori hai.";
+  }
+  else if(q.toLowerCase().includes("love")){
+    ans = "❤️ Relationship me patience rakho.";
+  }
+
+  document.getElementById("aiResult").innerHTML = ans;
+}
+
+</script>
+
+</body>
+</html>
