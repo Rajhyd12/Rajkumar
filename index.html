@@ -1,125 +1,214 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Astrology App Pro</title>
+  <title>Astrology By Rajkumar</title>
+
   <style>
-    body { font-family: Arial; padding:20px; background:#111; color:#fff; }
-    input, select, button { padding:10px; margin:5px; border-radius:6px; }
-    .box { border:1px solid #444; padding:15px; margin-top:15px; border-radius:10px; }
-    h2 { color:#00ffcc; }
-    textarea { width:100%; height:80px; padding:10px; }
+    body {
+      font-family: Arial;
+      background:#0f0f0f;
+      color:white;
+      padding:15px;
+      max-width:500px;
+      margin:auto;
+    }
+
+    .box {
+      background:#1a1a1a;
+      padding:15px;
+      margin-top:12px;
+      border-radius:14px;
+      border:1px solid #333;
+      box-shadow:0 0 10px rgba(0,255,204,0.1);
+    }
+
+    input, select, button {
+      width:100%;
+      padding:12px;
+      margin-top:5px;
+      border-radius:10px;
+      border:none;
+    }
+
+    .btn {
+      background:#00ffcc;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    .wa {
+      background:#25D366;
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    h2 {
+      color:#00ffcc;
+      text-align:center;
+    }
+
+    h3 {
+      color:#ffd700;
+      margin-bottom:5px;
+    }
+
+    small {
+      color:#aaa;
+    }
+
+    label {
+      display:block;
+      margin-top:10px;
+      color:#fff;
+      font-size:14px;
+    }
   </style>
 </head>
 
 <body>
 
-<h2>🔮 Astrology App Pro</h2>
+<h2>🔮 Astrology<br><small>By Rajkumar</small></h2>
 
 <div class="box">
   <h3>Enter Details</h3>
+
+  <label>Full Name</label>
+  <input type="text" id="name" placeholder="Enter your full name">
+
+  <label>Date of Birth</label>
   <input type="date" id="dob">
 
-  <select id="lagna">
-    <option>Aries</option>
-    <option>Taurus</option>
-    <option>Gemini</option>
-    <option>Cancer</option>
-    <option>Leo</option>
-    <option>Virgo</option>
+  <label>Birth Time</label>
+  <input type="time" id="tob">
+
+  <label>Place of Birth</label>
+  <input type="text" id="pob" placeholder="Place of Birth">
+
+  <label>Gender</label>
+  <select id="gender">
+    <option>Male</option>
+    <option>Female</option>
+    <option>Other</option>
   </select>
 
-  <button onclick="generate()">Generate Report</button>
+  <label>Lagna</label>
+  <select id="lagna">
+    <option>Aries</option><option>Taurus</option><option>Gemini</option>
+    <option>Cancer</option><option>Leo</option><option>Virgo</option>
+    <option>Libra</option><option>Scorpio</option><option>Sagittarius</option>
+    <option>Capricorn</option><option>Aquarius</option><option>Pisces</option>
+  </select>
+
+  <button class="btn" onclick="generate()">Generate Report</button>
 </div>
 
 <div class="box">
-  <h3>Result</h3>
+  <h3>Analysis</h3>
   <div id="result"></div>
 </div>
 
 <div class="box">
-  <h3>🤖 Ask AI</h3>
-  <textarea id="question" placeholder="Apna sawal likho..."></textarea>
-  <button onclick="askAI()">Ask</button>
-  <div id="aiResult"></div>
+  <h3>Insight</h3>
+  <div id="insight"></div>
+</div>
+
+<div class="box">
+  <h3>🧿 Remedies</h3>
+  <div id="remedies"></div>
+</div>
+
+<div class="box">
+  <h3>Consultation</h3>
+  <button class="wa" onclick="whatsapp()">Book on WhatsApp</button>
 </div>
 
 <script>
 
-// Life Path
-function getLifePath(dob){
-  let sum = dob.replaceAll("-", "").split("").reduce((a,b)=>a+parseInt(b),0);
+let data = {};
+
+function lifePath(dob){
+  let sum = dob.replaceAll("-","").split("")
+    .reduce((a,b)=>a+Number(b),0);
+
   while(sum > 9){
-    sum = sum.toString().split("").reduce((a,b)=>a+parseInt(b),0);
+    sum = sum.toString().split("")
+      .reduce((a,b)=>a+Number(b),0);
   }
   return sum;
 }
 
-// Lo Shu
-function loshu(dob){
-  let nums = dob.replaceAll("-", "").split("");
-  let grid = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
-  nums.forEach(n => { if(grid[n] !== undefined){ grid[n]++; } });
-  return grid;
+function getRemedies(life){
+  if(life == 1) return "☀️ Surya ko jal chadhaye (Sunday)";
+  if(life == 2) return "🌙 Doodh daan kare (Monday)";
+  if(life == 3) return "🪐 Guru ko peeli cheez chadhaye (Thursday)";
+  if(life == 4) return "☊ Rahu ke liye coconut daan kare";
+  if(life == 5) return "☿ Budh ke liye hari sabzi daan kare";
+  if(life == 6) return "♀ Shukra ke liye safed vastu daan kare";
+  if(life == 7) return "☋ Ketu ke liye dog ko roti khilaye";
+  if(life == 8) return "♄ Shani ke liye tel daan kare (Saturday)";
+  if(life == 9) return "♂ Hanuman ji ki pooja kare (Tuesday)";
+  return "🧿 Dhyan aur achhe karm kare";
 }
 
-// Planet strength
-function planetStrength(life){
-  if(life == 1) return "☀️ Sun strong";
-  if(life == 2) return "🌙 Moon strong";
-  if(life == 3) return "🪐 Jupiter strong";
-  if(life == 4) return "☊ Rahu strong";
-  if(life == 5) return "☿ Mercury strong";
-  if(life == 6) return "♀ Venus strong";
-  if(life == 7) return "☋ Ketu strong";
-  if(life == 8) return "♄ Saturn strong";
-  if(life == 9) return "♂ Mars strong";
-}
-
-// Remedies
-function remedies(missing){
-  if(missing.includes("1")) return "☀️ Surya ko jal do (Sunday)";
-  if(missing.includes("2")) return "🌙 Doodh daan karo";
-  if(missing.includes("3")) return "🪐 Guru ko peela daan";
-  if(missing.includes("8")) return "♄ Shani ko tel daan";
-  return "🧿 Meditation + good karma";
-}
-
-// Generate
 function generate(){
+
+  let name = document.getElementById("name").value;
   let dob = document.getElementById("dob").value;
+  let tob = document.getElementById("tob").value;
+  let pob = document.getElementById("pob").value;
+  let gender = document.getElementById("gender").value;
+  let lagna = document.getElementById("lagna").value;
+
   if(!dob){
     alert("Enter DOB");
     return;
   }
 
-  let life = getLifePath(dob);
-  let grid = loshu(dob);
-  let missing = Object.keys(grid).filter(k => grid[k] == 0);
+  let life = lifePath(dob);
+  let remedy = getRemedies(life);
 
-  let planet = planetStrength(life);
-  let upay = remedies(missing);
+  data = {name, dob, tob, pob, gender, lagna, life, remedy};
 
   document.getElementById("result").innerHTML =
-    "🔢 Life Path: " + life + "<br><br>" +
-    "📉 Missing Numbers: " + missing + "<br><br>" +
-    "🪐 Planet: " + planet + "<br><br>" +
-    "🧿 Remedy: " + upay;
+    `👤 Name: ${name || "Not given"}<br>
+     🔢 Life Path: ${life}<br>
+     🏹 Lagna: ${lagna}<br>
+     ⚧ Gender: ${gender}`;
+
+  document.getElementById("insight").innerHTML =
+    `📍 Place: ${pob || "Not given"}<br>
+     ⏰ Time: ${tob || "Not given"}<br><br>
+     🧿 Life Insight: You are in a karmic growth phase.`;
+
+  document.getElementById("remedies").innerHTML = remedy;
 }
 
-// Fake AI
-function askAI(){
-  let q = document.getElementById("question").value;
+function whatsapp(){
 
-  let ans = "👉 Discipline aur patience rakho, sab theek hoga.";
-
-  if(q.toLowerCase().includes("money")){
-    ans = "💰 Paisa aayega par planning zaroori hai.";
-  }
-  else if(q.toLowerCase().includes("love")){
-    ans = "❤️ Relationship me patience rakho.";
+  if(!data.dob){
+    alert("Pehle report generate karo");
+    return;
   }
 
-  document.getElementById("aiResult").innerHTML = ans;
+  let msg =
+`🔮 Astrology Consultation
+
+👤 Name: ${data.name}
+📅 DOB: ${data.dob}
+⏰ Time: ${data.tob}
+📍 Place: ${data.pob}
+⚧ Gender: ${data.gender}
+🏹 Lagna: ${data.lagna}
+🔢 Life Path: ${data.life}
+
+🧿 Remedy: ${data.remedy}
+
+Request: Full Reading`;
+
+  let url = "https://wa.me/91XXXXXXXXXX?text=" + encodeURIComponent(msg);
+
+  window.open(url, "_blank");
 }
 
 </script>
